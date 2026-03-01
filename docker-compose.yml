@@ -1,0 +1,40 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:6.0
+    container_name: votacao-db
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - votacao-network
+
+  app:
+    build: .
+    container_name: votacao-app
+    depends_on:
+      - mongodb
+    ports:
+      - "5000:5000"
+    environment:
+      MONGODB_URI: mongodb://admin:password@mongodb:27017/votacao?authSource=admin
+      JWT_SECRET: sua_chave_secreta_muito_segura
+      NODE_ENV: development
+      PORT: 5000
+    volumes:
+      - .:/app
+      - /app/node_modules
+    networks:
+      - votacao-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  votacao-network:
+    driver: bridge
